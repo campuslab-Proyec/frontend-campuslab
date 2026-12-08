@@ -12,7 +12,12 @@ const origin = typeof window !== 'undefined' ? window.location.origin : 'http://
 // API_BASE_URL (p. ej. el API Gateway de AWS), llega en tiempo de ejecución por env.js (window.__env).
 const runtimeApiBase: string = (typeof window !== 'undefined' && (window as any).__env?.apiBaseUrl) || '';
 export const apiBaseUrl = (runtimeApiBase || origin).replace(/\/+$/, '');
-const bffBaseUrl = `${apiBaseUrl}/api/bff`;
+// Version de la API. El frontend llama siempre /api/v2/bff/...
+// Por el API Gateway la ruta es /api/v2/{proxy+} y la integracion rearma la URL
+// como /api/{proxy}; en acceso directo nginx hace el mismo salto con una regla
+// /api/vN/. En los dos casos el BFF sigue publicando /api/bff/....
+const API_VERSION = 'v2';
+const bffBaseUrl = `${apiBaseUrl}/api/${API_VERSION}/bff`;
 
 export const msalConfig: Configuration = {
   auth: {
